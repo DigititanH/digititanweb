@@ -1,57 +1,34 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import {
-  Cpu,
-  GraduationCap,
-  Cog,
-  Building2,
-  Rocket,
-  Binary,
-} from "lucide-react";
+import { Cpu, GraduationCap, Building2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 const services = [
   {
     icon: Cpu,
-    title: "Technology Solutions",
+    title: "Digititan Technologies",
     description:
       "Cutting-edge software development, AI integration, and digital transformation services for African enterprises.",
     color: "from-amber-500 to-orange-600",
+    to: "/services/digititan-technologies",
   },
   {
     icon: GraduationCap,
-    title: "Robotics Workshops",
+    title: "Digititan EduTech",
     description:
       "Educational programs and hands-on workshops to inspire the next generation of African innovators and engineers.",
     color: "from-amber-400 to-yellow-500",
-  },
-  {
-    icon: Cog,
-    title: "Industrial Automation",
-    description:
-      "Smart manufacturing and process automation solutions to enhance productivity across African industries.",
-    color: "from-orange-500 to-red-500",
+    to: "/services/digititan-edutech",
   },
   {
     icon: Building2,
-    title: "Enterprise Development",
+    title: "Digititan Properties",
     description:
       "Strategic consulting and support for businesses looking to scale and digitize their operations.",
     color: "from-amber-600 to-amber-800",
-  },
-  {
-    icon: Rocket,
-    title: "Innovation Labs",
-    description:
-      "Research and development hubs fostering breakthrough technologies tailored for African markets.",
-    color: "from-yellow-500 to-amber-600",
-  },
-  {
-    icon: Binary,
-    title: "Digital Infrastructure",
-    description:
-      "Building robust digital ecosystems and connectivity solutions for underserved communities.",
-    color: "from-orange-400 to-amber-500",
+    to: "/services/digititan-properties",
   },
 ];
 
@@ -106,6 +83,11 @@ const ServicesSection = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   {service.description}
                 </p>
+                <div className="mt-6">
+                  <Button asChild variant="outline">
+                    <Link to={service.to}>Read more</Link>
+                  </Button>
+                </div>
               </div>
             </motion.div>
           ))}

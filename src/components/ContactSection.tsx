@@ -4,7 +4,18 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Mail, MapPin, Phone, Send, Facebook, Linkedin, Instagram } from "lucide-react";
+
+const TikTokIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+  >
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.61a8.21 8.21 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.04z" />
+  </svg>
+);
 import { useToast } from "@/hooks/use-toast";
 
 const ContactSection = () => {
@@ -16,17 +27,23 @@ const ContactSection = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Message sent!",
-      description: "We'll get back to you as soon as possible.",
-    });
-    
-    setIsSubmitting(false);
-    (e.target as HTMLFormElement).reset();
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      toast({
+        title: "Message sent!",
+        description: "We'll get back to you as soon as possible.",
+      });
+      (e.currentTarget as HTMLFormElement).reset();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -99,9 +116,14 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <p className="font-medium mb-1">Location</p>
-                  <p className="text-muted-foreground">
-                    South Africa
-                  </p>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=1+Mark+Shuttleworth+Street,+The+Innovation+Hub,+Lynwood,+Pretoria+0087"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-primary transition-colors underline"
+                  >
+                    1 Mark Shuttleworth, The Innovation Hub, Lynwood, Pretoria 0087
+                  </a>
                 </div>
               </div>
             </div>
@@ -110,17 +132,22 @@ const ContactSection = () => {
             <div className="mt-10">
               <p className="font-medium mb-4">Follow Us</p>
               <div className="flex gap-4">
-                {["Facebook", "Twitter", "LinkedIn", "Instagram"].map(
+                {[
+                  { name: "Facebook", url: "https://www.facebook.com/DigititanAfrica/", icon: Facebook, color: "bg-blue-600 hover:bg-blue-700 text-white" },
+                  { name: "LinkedIn", url: "https://www.linkedin.com/company/digititanholdings/", icon: Linkedin, color: "bg-sky-600 hover:bg-sky-700 text-white" },
+                  { name: "Instagram", url: "https://www.instagram.com/digititanafrica/", icon: Instagram, color: "bg-pink-500 hover:bg-pink-600 text-white" },
+                  { name: "TikTok", url: "https://www.tiktok.com/@digititan6?_r=1&_t=ZS-93yBc5jkJvd", icon: TikTokIcon, color: "bg-black hover:bg-gray-800 text-white" },
+                ].map(
                   (social) => (
                     <a
-                      key={social}
-                      href="#"
-                      className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                      key={social.name}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300 ${social.color}`}
                     >
-                      <span className="sr-only">{social}</span>
-                      <span className="text-xs font-bold">
-                        {social.charAt(0)}
-                      </span>
+                      <span className="sr-only">{social.name}</span>
+                      <social.icon className="w-5 h-5" />
                     </a>
                   )
                 )}

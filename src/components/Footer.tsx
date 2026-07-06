@@ -1,20 +1,24 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const onlineStoreUrl = "https://shop.digititan.co.za/";
 
   const footerLinks = {
     company: [
-      { name: "About Us", href: "#about" },
-      { name: "Services", href: "#services" },
-      { name: "Partners", href: "#partners" },
-      { name: "Contact", href: "#contact" },
+      { name: "About Us", to: "/about" },
+      { name: "Services", to: "/services" },
+      { name: "Partners", to: "/partners" },
+      { name: "Village NetAcad", to: "/training/village-netacad" },
+      { name: "CISCO", to: "/training/cisco" },
+      { name: "Contact", to: "/contact" },
     ],
     services: [
-      { name: "Technology Solutions", href: "#services" },
-      { name: "Robotics Workshops", href: "#services" },
-      { name: "Enterprise Development", href: "#services" },
-      { name: "Innovation Labs", href: "#services" },
+      { name: "Digititan Technologies", to: "/services/digititan-technologies" },
+      { name: "Digititan EduTech", to: "/services/digititan-edutech" },
+      { name: "Digititan Properties", to: "/services/digititan-properties" },
+      { name: "Online Store", href: onlineStoreUrl, external: true },
     ],
     legal: [
       { name: "Privacy Policy", href: "#" },
@@ -29,16 +33,18 @@ const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <a href="#home" className="flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 rounded-lg bg-gradient-gold flex items-center justify-center">
-                <span className="text-primary-foreground font-display font-bold text-xl">
-                  D
-                </span>
+            <Link to="/" className="flex items-center gap-2 mb-6">
+              <div className="h-16 w-16 rounded-full overflow-hidden bg-white flex items-center justify-center p-1.5">
+                <img
+                  src="/images/logo.png"
+                  alt="Digititan Holdings Logo"
+                  className="h-full w-full object-contain"
+                />
               </div>
               <span className="font-display font-bold text-xl text-foreground">
-                Digi<span className="text-primary">titan</span>
+                Digititan <span className="text-primary">Holdings</span>
               </span>
-            </a>
+            </Link>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Building Africa's technological tomorrow through innovation and
               sustainable development.
@@ -51,12 +57,12 @@ const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
                 <li key={link.name}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.to}
                     className="text-muted-foreground hover:text-primary transition-colors text-sm"
                   >
                     {link.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -68,12 +74,23 @@ const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.services.map((link) => (
                 <li key={link.name}>
-                  <a
-                    href={link.href}
-                    className="text-muted-foreground hover:text-primary transition-colors text-sm"
-                  >
-                    {link.name}
-                  </a>
+                  {"external" in link && link.external ? (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:text-primary transition-colors text-sm"
+                    >
+                      {link.name}
+                    </a>
+                  ) : (
+                    <Link
+                      to={link.to}
+                      className="text-muted-foreground hover:text-primary transition-colors text-sm"
+                    >
+                      {link.name}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -103,13 +120,20 @@ const Footer = () => {
             © {currentYear} Digititan Holdings (PTY) LTD. All rights reserved.
           </p>
           <div className="flex gap-6">
-            {["Facebook", "Twitter", "LinkedIn", "Instagram"].map((social) => (
+            {[
+              { name: "Facebook", url: "https://www.facebook.com/DigititanAfrica/" },
+              { name: "LinkedIn", url: "https://www.linkedin.com/company/digititanholdings/" },
+              { name: "Instagram", url: "https://www.instagram.com/digititanafrica/" },
+              { name: "TikTok", url: "https://www.tiktok.com/@digititan6?_r=1&_t=ZS-93yBc5jkJvd" },
+            ].map((social) => (
               <a
-                key={social}
-                href="#"
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-primary transition-colors text-sm"
               >
-                {social}
+                {social.name}
               </a>
             ))}
           </div>

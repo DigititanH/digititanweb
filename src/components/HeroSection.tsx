@@ -1,114 +1,90 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import heroBg from "@/assets/hero-bg.jpg";
+import { Link } from "react-router-dom";
+import RotatingEarth from "@/components/RotatingEarth";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+
+const slides = [
+  {
+    title: "Building the Digital Generation",
+    description:
+      "Digititan Holdings is a proudly African company transforming communities through practical innovation and technology.",
+  },
+  {
+    title: "Skills For Real Opportunities",
+    description:
+      "From Village NetAcad to CISCO pathways, we equip learners with career-ready digital and networking capabilities.",
+  },
+  {
+    title: "Innovation That Scales",
+    description:
+      "We partner with organisations to launch resilient solutions that strengthen Africa's digital economy.",
+  },
+];
 
 const HeroSection = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      className="relative min-h-[120vh] flex items-center justify-center overflow-hidden bg-black"
     >
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0">
-        <img
-          src={heroBg}
-          alt="African cityscape"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/70 to-background" />
-        <div className="absolute inset-0 bg-gradient-radial" />
+      <div className="absolute inset-0 z-0 top-32">
+        <RotatingEarth className="w-full h-full" />
       </div>
+      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/50 via-transparent to-black/60" />
 
-      {/* Content */}
-      <div className="relative z-10 container-tight section-padding pt-32 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 mb-8"
-        >
-          <Zap className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">
-            Pioneering Africa's Digital Future
-          </span>
-        </motion.div>
+      <div className="relative z-10 container-tight section-padding pt-32 flex flex-col items-center">
+        <Carousel opts={{ loop: true }} className="w-full max-w-4xl">
+          <CarouselContent>
+            {slides.map((slide) => (
+              <CarouselItem key={slide.title}>
+                <div className="text-center px-4">
+                  <motion.h1
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.3 }}
+                    className="font-display text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight text-white drop-shadow-lg"
+                  >
+                    {slide.title}
+                  </motion.h1>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="font-display text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
-        >
-          Building Africa's
-          <br />
-          <span className="text-gradient">Technological Tomorrow</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
-        >
-          Digititan is a proudly African company on a mission to transform the
-          continent through innovation, technology, and sustainable economic
-          development.
-        </motion.p>
+                  <motion.p
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.4 }}
+                    className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-10 text-center drop-shadow-md"
+                  >
+                    {slide.description}
+                  </motion.p>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="left-0 md:-left-6" />
+          <CarouselNext className="right-0 md:-right-6" />
+        </Carousel>
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
+          className="flex flex-col gap-4 items-center mt-8"
         >
-          <Button variant="gold" size="lg" className="group">
-            Explore Our Vision
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Button>
-          <Button variant="outline" size="lg">
-            Learn More
-          </Button>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
-          className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto"
-        >
-          {[
-            { value: "10+", label: "Years of Innovation" },
-            { value: "50+", label: "Projects Delivered" },
-            { value: "5+", label: "African Countries" },
-            { value: "100+", label: "Team Members" },
-          ].map((stat, index) => (
-            <div key={index} className="text-center">
-              <div className="text-3xl md:text-4xl font-display font-bold text-gradient mb-2">
-                {stat.value}
-              </div>
-              <div className="text-sm text-muted-foreground">{stat.label}</div>
-            </div>
-          ))}
+          <Link to="/about">
+            <Button variant="gold" size="lg" className="group">
+              Explore About Us
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
         </motion.div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
-      >
-        <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-1.5 h-1.5 rounded-full bg-primary"
-          />
-        </div>
-      </motion.div>
     </section>
   );
 };

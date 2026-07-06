@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+*.db
+dist.zip
+.vite
+__pycache__
+.venv
 
 # Editor directories and files
 .vscode/*
