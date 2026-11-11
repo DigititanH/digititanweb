@@ -28,3 +28,10 @@ __pycache__
 *.njsproj
 *.sln
 *.sw?
+
+# Working site (newsletter, subscriber database, PDF uploads)
+!live/
+!live/**
+live/data/*.db
+live/data/uploads/*
+!live/data/uploads/.gitkeep
