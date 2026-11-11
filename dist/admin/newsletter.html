@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newsletter management | Digititan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #143f8a;
+      --blue-dark: #0e2f68;
+      --gold: #e0b13a;
+      --ink: #122033;
+      --muted: #5c6b80;
+      --line: #d7e0ee;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --danger: #b42318;
+      --ok: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 28px;
+      background: var(--blue);
+      color: white;
+    }
+    header a { color: white; }
+    .brand { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 700; }
+    .brand span { color: #b7f3c8; }
+    .shell { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 64px); }
+    aside { border-right: 1px solid var(--line); background: white; padding: 20px; }
+    main { padding: 28px; }
+    button, input, textarea { font: inherit; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(180deg, #f0c85a, var(--gold));
+      color: #1d2430;
+    }
+    .btn.secondary { background: white; border: 1px solid var(--line); color: var(--blue); }
+    .btn.danger { background: #fff1f0; color: var(--danger); border: 1px solid #f3c4c0; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .new { width: 100%; margin-bottom: 16px; }
+    .letter {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .letter.active { border-color: var(--blue); background: #eef3fb; }
+    .letter strong { display: block; }
+    .letter small { color: var(--muted); }
+    h1, h2 { font-family: "Space Grotesk", sans-serif; margin: 0 0 8px; }
+    h1 { font-size: 32px; color: var(--blue); }
+    .lead { color: var(--muted); margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: #fbfcfe;
+    }
+    textarea { min-height: 180px; resize: vertical; }
+    .checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .checks label { font-weight: 500; display: flex; gap: 8px; align-items: center; margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .count { font-size: 28px; font-weight: 700; color: var(--blue); }
+    .note { color: var(--muted); font-size: 13px; }
+    .status { min-height: 22px; margin: 8px 0 0; font-size: 14px; }
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--danger); }
+    .modal {
+      position: fixed; inset: 0; background: rgba(10, 22, 48, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal[hidden] { display: none; }
+    .sheet { width: min(680px, 100%); background: white; border-radius: 16px; padding: 24px; max-height: 90vh; overflow: auto; }
+    .email { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .email header { background: #f7f9fc; color: var(--ink); display: block; padding: 14px 16px; }
+    .email .body { padding: 18px 16px; white-space: pre-wrap; line-height: 1.55; }
+    .empty { color: var(--muted); padding: 40px 0; }
+    @media (max-width: 900px) {
+      .shell, .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Digititan <span>Newsletter</span></div>
+    <a href="/contact">Public subscribe page</a>
+  </header>
+  <div class="shell">
+    <aside>
+      <button class="btn new" id="create" type="button">Create newsletter</button>
+      <div id="letters"></div>
+    </aside>
+    <main id="workspace"></main>
+  </div>
+  <div class="modal" id="preview" hidden>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <h2>Preview</h2>
+        <button class="btn secondary" id="close-preview" type="button">Close</button>
+      </div>
+      <div class="email" id="preview-body"></div>
+    </div>
+  </div>
+  <script>
+    const KEY = "digititan.newsletter.admin";
+    const PLATFORMS = [
+      { id: "website", label: "Website" },
+      { id: "training", label: "Training" },
+      { id: "store", label: "Online Store" }
+    ];
+    const AUDIENCES = [
+      { id: "learner", label: "Learners" },
+      { id: "client", label: "Clients" },
+      { id: "subscriber", label: "Subscribers" }
+    ];
+
+    function loadLocalNewsletters() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (saved && Array.isArray(saved.newsletters)) return saved.newsletters;
+      } catch {}
+      return [];
+    }
+
+    let data = { contacts: [], newsletters: [] };
+    let currentId = null;
+    let saveTimer = null;
+
+    async function persist(letter) {
+      if (!letter) return;
+      const response = await fetch("/api/newsletters/" + encodeURIComponent(letter.id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(letter)
+      });
+      if (!response.ok) throw new Error("Could not save the newsletter");
+    }
+
+    function save() {
+      clearTimeout(saveTimer);
+      const letter = current();
+      saveTimer = setTimeout(() => {
+        persist(letter).catch(() => {
+          const status = document.getElementById("status");
+          if (!status) return;
+          status.className = "status bad";
+          status.textContent = "The newsletter could not be saved to the database.";
+        });
+      }, 400);
+    }
+
+    function saveNow() {
+      clearTimeout(saveTimer);
+      return persist(current());
+    }
+
+    async function refreshUsers() {
+      const response = await fetch("/api/users");
+      if (!response.ok) throw new Error("Could not load users");
+      data.contacts = await response.json();
+    }
+
+    async function refreshNewsletters() {
+      const response = await fetch("/api/newsletters");
+      if (!response.ok) throw new Error("Could not load newsletters");
+      let letters = await response.json();
+      const local = loadLocalNewsletters();
+      if (!letters.length && local.length) {
+        for (const letter of local) await persist(letter);
+        localStorage.removeItem(KEY);
+        letters = await (await fetch("/api/newsletters")).json();
+      }
+      data.newsletters = letters;
+      currentId = letters[0] ? letters[0].id : null;
+    }
+
+    function reported(send, key) {
+      const values = send.recipients.map((person) => person[key]);
+      if (!values.length || values.every((value) => value === null || value === undefined)) return "Not reported";
+      return String(values.filter(Boolean).length);
+    }
+
+    function uid(prefix) {
+      return prefix + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function current() {
+      return data.newsletters.find((item) => item.id === currentId) || null;
+    }
+
+    function recipients(letter) {
+      if (!letter.platforms.length || !letter.audiences.length) return [];
+      return data.contacts.filter((contact) => {
+        if (letter.excludeUnsubscribed && contact.unsubscribed) return false;
+        const platform = contact.platforms.some((item) => letter.platforms.includes(item));
+        const audience = contact.audiences.some((item) => letter.audiences.includes(item));
+        return platform && audience;
+      });
+    }
+
+    function labelList(ids, source) {
+      return ids.map((id) => source.find((item) => item.id === id).label).join(", ") || "None";
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+
+    async function createNewsletter() {
+      const response = await fetch("/api/newsletters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject: "",
+          preheader: "",
+          body: "",
+          platforms: [],
+          audiences: [],
+          excludeUnsubscribed: true,
+          pdfName: "",
+          pdfUrl: "",
+          sends: []
+        })
+      });
+      if (!response.ok) return;
+      const letter = await response.json();
+      data.newsletters.unshift(letter);
+      currentId = letter.id;
+      render();
+    }
+
+    function renderLetters() {
+      const root = document.getElementById("letters");
+      root.innerHTML = data.newsletters.map((letter) => `
+        <button class="letter ${letter.id === currentId ? "active" : ""}" type="button" data-id="${letter.id}">
+          <strong>${escapeHtml(letter.subject || "Untitled newsletter")}</strong>
+          <small>${letter.sends.some((send) => send.type === "campaign") ? "Sent" : "Draft"} · ${new Date(letter.updatedAt).toLocaleString()}</small>
+        </button>
+      `).join("") || `<p class="note">No newsletters yet.</p>`;
+      root.querySelectorAll(".letter").forEach((button) => {
+        button.addEventListener("click", () => {
+          currentId = button.dataset.id;
+          render();
+        });
+      });
+    }
+
+    function render() {
+      renderLetters();
+      const root = document.getElementById("workspace");
+      const letter = current();
+      if (!letter) {
+        root.innerHTML = `<div class="empty"><h1>Newsletter management</h1><p>Create a newsletter, choose who should receive it, preview it, then send a test or the full send.</p></div>`;
+        return;
+      }
+      const people = recipients(letter);
+      root.innerHTML = `
+        <h1>${escapeHtml(letter.subject || "New newsletter")}</h1>
+        <p class="lead">Choose platforms and audiences, leave out anyone who unsubscribed, then preview and send.</p>
+        <div class="grid">
+          <div>
+            <section class="card">
+              <h2>Newsletter</h2>
+              <label for="subject">Subject</label>
+              <input id="subject" type="text" value="${escapeHtml(letter.subject)}" placeholder="Subject line" />
+              <label for="preheader">Preheader</label>
+              <input id="preheader" type="text" value="${escapeHtml(letter.preheader)}" placeholder="Short line shown next to the subject" />
+              <label for="body">Message</label>
+              <textarea id="body" placeholder="Write the newsletter">${escapeHtml(letter.body)}</textarea>
+              <label for="pdf">Newsletter PDF</label>
+              <input id="pdf" type="file" accept="application/pdf,.pdf" />
+              <p class="note" id="pdf-current">${letter.pdfUrl ? `Attached: <a href="${escapeHtml(letter.pdfUrl)}" target="_blank" rel="noopener">${escapeHtml(letter.pdfName || "newsletter.pdf")}</a>` : "No PDF uploaded yet."}</p>
+              ${letter.pdfUrl ? `<button class="btn secondary" id="remove-pdf" type="button">Remove PDF</button>` : ""}
+            </section>
+            <section class="card">
+              <h2>Reports</h2>
+              <p class="note">Recipient counts are recorded here. Delivery, bounce, and open figures stay blank until a mail provider reports them.</p>
+              <table>
+                <thead><tr><th>When</th><th>Type</th><th>Recipients</th><th>Delivered</th><th>Bounced</th><th>Opened</th></tr></thead>
+                <tbody>
+                  ${letter.sends.map((send) => `<tr>
+                    <td>${new Date(send.at).toLocaleString()}</td>
+                    <td>${send.type === "test" ? "Test" : "Campaign"}</td>
+                    <td>${send.recipients.length}</td>
+                    <td>${reported(send, "delivered")}</td>
+                    <td>${reported(send, "bounced")}</td>
+                    <td>${reported(send, "opened")}</td>
+                  </tr>`).join("") || `<tr><td colspan="6">No sends yet.</td></tr>`}
+                </tbody>
+              </table>
+            </section>
+          </div>
+          <div>
+            <section class="card">
+              <h2>Recipients</h2>
+              <p class="note">Platforms</p>
+              <div class="checks" id="platforms">
+                ${PLATFORMS.map((item) => `<label><input type="checkbox" value="${item.id}" ${letter.platforms.includes(item.id) ? "checked" : ""} /> ${item.label}</label>`).join("")}
+              </div>
+              <p class="note">Audiences</p>
+              <div class="checks" id="audiences">
+                ${AUDIENCES.map((item) => `<label><input type="checkbox" value="${item.id}" ${letter.audiences.includes(item.id) ? "checked" : ""} /> ${item.label}</label>`).join("")}
+              </div>
+              <label><input id="exclude" type="checkbox" ${letter.excludeUnsubscribed ? "checked" : ""} /> Exclude unsubscribed contacts</label>
+              <p class="count">${people.length}</p>
+              <p class="note">people will receive this newsletter. Contacts, newsletters, PDFs, and send records are stored in the Digititan database.</p>
+              <div class="actions">
+                <button class="btn secondary" id="preview-btn" type="button">Preview</button>
+                <button class="btn" id="send" type="button">Send newsletter</button>
+              </div>
+              <label for="test-email" style="margin-top:16px">Send test email</label>
+              <input id="test-email" type="email" placeholder="name@company.com" />
+              <button class="btn secondary" id="send-test" type="button">Send test email</button>
+              <p class="status" id="status"></p>
+            </section>
+            <section class="card">
+              <h2>Matching contacts</h2>
+              <table>
+                <thead><tr><th>Name</th><th>Audience</th><th></th></tr></thead>
+                <tbody>
+                  ${people.map((person) => `<tr>
+                    <td>${escapeHtml(person.name)}<br /><span class="note">${escapeHtml(person.email)}</span></td>
+                    <td>${escapeHtml(labelList(person.audiences, AUDIENCES))}<br /><span class="note">${escapeHtml(labelList(person.platforms, PLATFORMS))}</span></td>
+                    <td><button class="btn danger" type="button" data-unsub="${person.id}">Unsubscribe</button></td>
+                  </tr>`).join("") || `<tr><td colspan="3">Select at least one platform and one audience.</td></tr>`}
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      `;
+      bindEditor(letter);
+    }
+
+    function bindEditor(letter) {
+      const status = document.getElementById("status");
+      const touch = () => { letter.updatedAt = new Date().toISOString(); save(); };
+      document.getElementById("subject").addEventListener("input", (event) => { letter.subject = event.target.value; touch(); });
+      document.getElementById("preheader").addEventListener("input", (event) => { letter.preheader = event.target.value; touch(); });
+      document.getElementById("body").addEventListener("input", (event) => { letter.body = event.target.value; touch(); });
+      document.getElementById("pdf").addEventListener("change", async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        status.className = "status";
+        if (file.type && file.type !== "application/pdf") {
+          status.className = "status bad";
+          status.textContent = "Choose a PDF file.";
+          return;
+        }
+        status.textContent = "Uploading PDF...";
+        const response = await fetch("/api/newsletter-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/pdf", "X-File-Name": file.name },
+          body: file
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          status.className = "status bad";
+          status.textContent = result.error || "The PDF could not be uploaded.";
+          return;
+        }
+        letter.pdfName = result.name;
+        letter.pdfUrl = result.url;
+        touch();
+        render();
+      });
+      const removePdf = document.getElementById("remove-pdf");
+      if (removePdf) {
+        removePdf.addEventListener("click", () => {
+          letter.pdfName = "";
+          letter.pdfUrl = "";
+          touch();
+          render();
+        });
+      }
+      document.getElementById("platforms").addEventListener("change", (event) => {
+        if (event.target.type !== "checkbox") return;
+        letter.platforms = [...document.querySelectorAll("#platforms input:checked")].map((input) => input.value);
+        touch();
+        render();
+      });
+      document.getElementById("audiences").addEventListener("change", (event) => {
+        if (event.target.type !== "checkbox") return;
+        letter.audiences = [...document.querySelectorAll("#audiences input:checked")].map((input) => input.value);
+        touch();
+        render();
+      });
+      document.getElementById("exclude").addEventListener("change", (event) => {
+        letter.excludeUnsubscribed = event.target.checked;
+        touch();
+        render();
+      });
+      document.getElementById("preview-btn").addEventListener("click", () => openPreview(letter));
+      document.getElementById("send-test").addEventListener("click", () => {
+        const email = document.getElementById("test-email").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          status.className = "status bad";
+          status.textContent = "Enter a valid test email address.";
+          return;
+        }
+        if (!letter.subject.trim() || (!letter.body.trim() && !letter.pdfUrl)) {
+          status.className = "status bad";
+          status.textContent = "Add a subject and a message or PDF before sending a test.";
+          return;
+        }
+        letter.sends.unshift({ id: uid("send"), type: "test", at: new Date().toISOString(), recipients: [{ name: "Test recipient", email, delivered: null, bounced: null, opened: null }] });
+        saveNow();
+        const mail = new URLSearchParams({ subject: letter.subject, body: emailBody(letter) });
+        window.location.href = `mailto:${encodeURIComponent(email)}?${mail.toString()}`;
+        status.className = "status ok";
+        status.textContent = "Test opened in your email app and was added to the report.";
+        render();
+      });
+      document.getElementById("send").addEventListener("click", () => {
+        const people = recipients(letter);
+        if (!letter.subject.trim() || (!letter.body.trim() && !letter.pdfUrl)) {
+          status.className = "status bad";
+          status.textContent = "Add a subject and a message or PDF before sending.";
+          return;
+        }
+        if (!people.length) {
+          status.className = "status bad";
+          status.textContent = "No recipients match the platforms and audiences you selected.";
+          return;
+        }
+        if (!window.confirm(`Send this newsletter to ${people.length} people?`)) return;
+        letter.sends.unshift({
+          id: uid("send"),
+          type: "campaign",
+          at: new Date().toISOString(),
+          recipients: people.map((person) => ({ userId: person.id, name: person.name, email: person.email, delivered: null, bounced: null, opened: null }))
+        });
+        saveNow();
+        status.className = "status ok";
+        status.textContent = `Newsletter recorded for ${people.length} people. Delivery, bounce, and open results will appear when a mail provider reports them.`;
+        render();
+      });
+      document.querySelectorAll("[data-unsub]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const contact = data.contacts.find((item) => item.id === button.dataset.unsub);
+          if (!contact) return;
+          const response = await fetch("/api/users/" + encodeURIComponent(contact.id), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ unsubscribed: true })
+          });
+          if (!response.ok) return;
+          contact.unsubscribed = true;
+          render();
+        });
+      });
+    }
+
+    function emailBody(letter) {
+      const pdfLine = letter.pdfUrl ? "Newsletter PDF: " + location.origin + letter.pdfUrl : "";
+      return [letter.preheader, "", letter.body, "", pdfLine, "You are receiving this from Digititan Holdings.", "Unsubscribe by replying to this email."].filter((line, index, all) => line !== "" || all[index - 1] !== "").join("\n");
+    }
+
+    function openPreview(letter) {
+      const people = recipients(letter);
+      document.getElementById("preview-body").innerHTML = `
+        <header>
+          <strong>${escapeHtml(letter.subject || "No subject")}</strong><br />
+          <span class="note">${escapeHtml(letter.preheader || "No preheader")}</span><br />
+          <span class="note">To ${people.length} selected ${people.length === 1 ? "person" : "people"}</span>
+        </header>
+        <div class="body">${escapeHtml(emailBody(letter))}</div>
+        ${letter.pdfUrl ? `<iframe src="${escapeHtml(letter.pdfUrl)}" title="Newsletter PDF" style="width:100%;height:420px;border:0;border-top:1px solid var(--line)"></iframe>` : ""}
+      `;
+      document.getElementById("preview").hidden = false;
+    }
+
+    document.getElementById("create").addEventListener("click", createNewsletter);
+    document.getElementById("close-preview").addEventListener("click", () => { document.getElementById("preview").hidden = true; });
+    document.getElementById("preview").addEventListener("click", (event) => {
+      if (event.target.id === "preview") event.currentTarget.hidden = true;
+    });
+    Promise.all([refreshUsers(), refreshNewsletters()]).then(render).catch(() => {
+      document.getElementById("workspace").innerHTML = `<div class="empty"><h1>Newsletter management</h1><p class="status bad">The user database could not be opened. Restart the site server and try again.</p></div>`;
+    });
+  </script>
+</body>
+</html>
